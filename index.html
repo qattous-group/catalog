@@ -531,6 +531,16 @@
       </div>
 
       <div class="field">
+        <label for="fCategory">الكاتيجوري (Category)</label>
+        <select id="fCategory"><option value="">الكل</option></select>
+      </div>
+
+      <div class="field">
+        <label for="fSubCategory">سب كاتيجوري (Sub Category)</label>
+        <select id="fSubCategory"><option value="">الكل</option></select>
+      </div>
+
+      <div class="field">
         <label>الديسكريبشن (Discreption)</label>
         <div class="sselect" id="descBox">
           <button type="button" class="sselect-btn" id="descBtn">
@@ -583,6 +593,7 @@
       </div>
 
       <div class="toolbar-group">
+        <button class="btn" id="btnShuffle" type="button">🔀 تنويع العرض</button>
         <button class="btn" id="btnReset" type="button">إعادة ضبط الفلاتر</button>
         <button class="btn btn-success" id="btnExport" type="button">⬇ تصدير النتائج المفلترة (Excel CSV)</button>
       </div>
@@ -601,6 +612,8 @@
             <th data-sort="variant" id="thVariant">Description <span class="sort-ind"></span></th>
             <th data-sort="fw">Framework Code <span class="sort-ind"></span></th>
             <th data-sort="sec">Section <span class="sort-ind"></span></th>
+            <th data-sort="cat">Category <span class="sort-ind"></span></th>
+            <th data-sort="subcat">Sub Category <span class="sort-ind"></span></th>
             <th data-sort="desc">Discreption <span class="sort-ind"></span></th>
             <th data-sort="price">Price <span class="sort-ind"></span></th>
           </tr>
@@ -638,10 +651,12 @@
 (() => {
   const DATA = window.CATALOG_DATA;
   const SECTIONS = DATA.sections;
+  const CATEGORIES = DATA.categories || [];
+  const SUBCATEGORIES = DATA.subcategories || [];
   const FRAMEWORKS = DATA.frameworks;
   const DESCS = DATA.descs;
   const DESCS_AR = DATA.descs_ar || [];
-  const ITEMS = DATA.items; // [code, year, fwIdx, secIdx, descIdx, price, imgFile, variantCount]
+  const ITEMS = DATA.items; // [code, year, fwIdx, secIdx, descIdx, price, imgFile, variantCount, catIdx, subcatIdx]
   const ROWS = DATA.rows;   // [itemIdx, barcode, variant]
 
   // Pre-index variants per item for instant expand & search
@@ -666,6 +681,8 @@
   // Elements
   const elYearPills = document.getElementById("yearPills");
   const elSection = document.getElementById("fSection");
+  const elCategory = document.getElementById("fCategory");
+  const elSubCategory = document.getElementById("fSubCategory");
   const elDescBox = document.getElementById("descBox");
   const elDescBtn = document.getElementById("descBtn");
   const elDescBtnText = document.getElementById("descBtnText");
@@ -711,12 +728,24 @@
   elYearPills.appendChild(makeYearPill("", "الكل", ROWS.length));
   yearsSorted.forEach(y => elYearPills.appendChild(makeYearPill(y, y, yearCounts[y])));
 
-  // 2. Populate Section & Framework dropdowns
+  // 2. Populate Section, Category, Sub Category & Framework dropdowns
   SECTIONS.map((s, i) => [s, i]).sort((a, b) => a[0].localeCompare(b[0])).forEach(([s, i]) => {
     const opt = document.createElement("option");
     opt.value = String(i);
     opt.textContent = s || "(فارغ)";
     elSection.appendChild(opt);
+  });
+  CATEGORIES.map((c, i) => [c, i]).sort((a, b) => a[0].localeCompare(b[0])).forEach(([c, i]) => {
+    const opt = document.createElement("option");
+    opt.value = String(i);
+    opt.textContent = c || "(فارغ)";
+    elCategory.appendChild(opt);
+  });
+  SUBCATEGORIES.map((sc, i) => [sc, i]).sort((a, b) => a[0].localeCompare(b[0])).forEach(([sc, i]) => {
+    const opt = document.createElement("option");
+    opt.value = String(i);
+    opt.textContent = sc || "(فارغ)";
+    elSubCategory.appendChild(opt);
   });
   FRAMEWORKS.map((f, i) => [f, i]).sort((a, b) => a[0].localeCompare(b[0])).forEach(([f, i]) => {
     const opt = document.createElement("option");
@@ -780,12 +809,16 @@
 
   function refreshDescOptions() {
     const secVal = elSection.value === "" ? -1 : Number(elSection.value);
+    const catVal = elCategory.value === "" ? -1 : Number(elCategory.value);
+    const subcatVal = elSubCategory.value === "" ? -1 : Number(elSubCategory.value);
     const fwVal = elFramework.value === "" ? -1 : Number(elFramework.value);
     const seen = new Set();
     for (let i = 0; i < ITEMS.length; i++) {
       const it = ITEMS[i];
       if (selectedYear && it[1] !== selectedYear) continue;
       if (secVal !== -1 && it[3] !== secVal) continue;
+      if (catVal !== -1 && it[8] !== catVal) continue;
+      if (subcatVal !== -1 && it[9] !== subcatVal) continue;
       if (fwVal !== -1 && it[2] !== fwVal) continue;
       seen.add(DESCS[it[4]]);
     }
@@ -806,6 +839,8 @@
   // 3. Apply Filters
   function applyFilters() {
     const secVal = elSection.value === "" ? -1 : Number(elSection.value);
+    const catVal = elCategory.value === "" ? -1 : Number(elCategory.value);
+    const subcatVal = elSubCategory.value === "" ? -1 : Number(elSubCategory.value);
     const fwVal = elFramework.value === "" ? -1 : Number(elFramework.value);
     const descVal = selectedDesc;
     const descQ = descVal.trim().toLowerCase();
@@ -819,6 +854,8 @@
       const it = ITEMS[i];
       if (selectedYear && it[1] !== selectedYear) continue;
       if (secVal !== -1 && it[3] !== secVal) continue;
+      if (catVal !== -1 && it[8] !== catVal) continue;
+      if (subcatVal !== -1 && it[9] !== subcatVal) continue;
       if (fwVal !== -1 && it[2] !== fwVal) continue;
       if (it[5] < pMin || it[5] > pMax) continue;
       if (descQ) {
@@ -900,6 +937,8 @@
       if (col === "code") return it[0];
       if (col === "fw") return FRAMEWORKS[it[2]];
       if (col === "sec") return SECTIONS[it[3]];
+      if (col === "cat") return CATEGORIES[it[8]] || "";
+      if (col === "subcat") return SUBCATEGORIES[it[9]] || "";
       if (col === "desc") return DESCS[it[4]];
       if (col === "price") return it[5];
       if (col === "barcode") return mode === "unique" ? it[7] : ROWS[idx][1];
@@ -927,7 +966,7 @@
     elThVariant.innerHTML = (mode === "unique" ? "التفاصيل" : "Description") + ' <span class="sort-ind"></span>';
 
     if (total === 0) {
-      elTbody.innerHTML = `<tr><td colspan="9" class="empty-state">لا توجد نتائج مطابقة للفلاتر الحالية</td></tr>`;
+      elTbody.innerHTML = `<tr><td colspan="11" class="empty-state">لا توجد نتائج مطابقة للفلاتر الحالية</td></tr>`;
     } else {
       const htmlParts = [];
       for (let i = start; i < end; i++) {
@@ -936,6 +975,8 @@
         const it = ITEMS[itemIdx];
         const imgSrc = `web_images/${encodeURIComponent(it[6])}`;
         const secStr = escapeHtml(SECTIONS[it[3]]);
+        const catStr = escapeHtml(CATEGORIES[it[8]] || "");
+        const subcatStr = escapeHtml(SUBCATEGORIES[it[9]] || "");
         const fwStr = escapeHtml(FRAMEWORKS[it[2]]);
         const descStr = escapeHtml(DESCS[it[4]]);
         const descArStr = escapeHtml(DESCS_AR[it[4]] || "");
@@ -958,6 +999,8 @@
           `<td>${variantCell}</td>` +
           `<td>${fwStr}</td>` +
           `<td><span class="badge badge-sec">${secStr}</span></td>` +
+          `<td>${catStr}</td>` +
+          `<td>${subcatStr}</td>` +
           `<td>${descCellHtml}</td>` +
           `<td class="price-cell">${it[5]}</td>` +
           `</tr>`
@@ -970,7 +1013,7 @@
             return `<tr><td class="barcode-cell">${escapeHtml(vr[1])}</td><td>${escapeHtml(vr[2])}</td></tr>`;
           }).join("");
           htmlParts.push(
-            `<tr class="variants-row"><td colspan="9">` +
+            `<tr class="variants-row"><td colspan="11">` +
             `<div class="variants-panel">` +
             `<div class="variants-panel-title">باركودات ومقاسات الصنف ${it[0]} (${vList.length}):</div>` +
             `<table class="variants-subtable"><thead><tr><th>Barcode</th><th>Description (اللون / المقاس)</th></tr></thead><tbody>${subRows}</tbody></table>` +
@@ -1051,6 +1094,8 @@
     document.querySelector(".table-wrap").scrollTop = 0;
   };
   elSection.addEventListener("change", () => { refreshDescOptions(); instantFilter(); });
+  elCategory.addEventListener("change", () => { refreshDescOptions(); instantFilter(); });
+  elSubCategory.addEventListener("change", () => { refreshDescOptions(); instantFilter(); });
   elFramework.addEventListener("change", () => { refreshDescOptions(); instantFilter(); });
 
   // Searchable Discreption dropdown events
@@ -1120,10 +1165,26 @@
     applyFilters();
   });
 
+  document.getElementById("btnShuffle").addEventListener("click", () => {
+    for (let i = filteredIndices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = filteredIndices[i];
+      filteredIndices[i] = filteredIndices[j];
+      filteredIndices[j] = tmp;
+    }
+    sortCol = null;
+    document.querySelectorAll("thead th .sort-ind").forEach(s => s.textContent = "");
+    currentPage = 1;
+    renderTable();
+    document.querySelector(".table-wrap").scrollTop = 0;
+  });
+
   document.getElementById("btnReset").addEventListener("click", () => {
     selectedYear = "";
     elYearPills.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.year === ""));
     elSection.value = "";
+    elCategory.value = "";
+    elSubCategory.value = "";
     elFramework.value = "";
     selectedDesc = "";
     descMatchMode = "exact";
