@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Qattous — كتالوج الأصناف والأسعار بالصور</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --accent: #0ea5e9;
+    --success: #10b981;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  /* Header */
+  .topbar {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 18px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+  }
+  .topbar h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .topbar .sub {
+    font-size: 12.5px;
+    color: #cbd5e1;
+    margin-top: 3px;
+  }
+  .kpi-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .kpi {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px;
+    padding: 8px 14px;
+    min-width: 115px;
+    text-align: center;
+    backdrop-filter: blur(6px);
+  }
+  .kpi .val { font-size: 18px; font-weight: 700; color: #fff; }
+  .kpi .lbl { font-size: 11.5px; color: #cbd5e1; }
+
+  /* Container */
+  .container {
+    max-width: 1600px;
+    margin: 18px auto;
+    padding: 0 18px 40px;
+  }
+
+  /* Filters Panel */
+  .filters-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .year-pills-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .year-pills-label {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--text);
+    margin-left: 6px;
+  }
+  .pill {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pill:hover { border-color: var(--primary); color: var(--primary); }
+  .pill.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .pill .cnt {
+    font-size: 11px;
+    opacity: 0.8;
+    background: rgba(0, 0, 0, 0.08);
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+  .pill.active .cnt { background: rgba(255, 255, 255, 0.22); }
+
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    align-items: end;
+  }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13.5px;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+  .price-pair {
+    display: flex;
+    gap: 8px;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-success {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+  }
+  .btn-success:hover { filter: brightness(0.95); }
+
+  .toggle-mode {
+    display: inline-flex;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .toggle-mode button {
+    border: none;
+    background: transparent;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .toggle-mode button.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Table Card */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    text-align: right;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #f1f5f9;
+    color: #1e293b;
+    font-weight: 700;
+    padding: 11px 12px;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  thead th:hover { background: #e2e8f0; }
+  thead th .sort-ind { margin-right: 4px; font-size: 11px; color: var(--primary); }
+  tbody tr {
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.1s;
+  }
+  tbody tr:hover { background: var(--primary-soft); }
+  tbody td {
+    padding: 7px 12px;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .code-cell {
+    font-family: Consolas, monospace;
+    font-weight: 700;
+    color: #1e3a8a;
+    direction: ltr;
+    text-align: left;
+  }
+  .barcode-cell {
+    font-family: Consolas, monospace;
+    color: var(--muted);
+    direction: ltr;
+    text-align: left;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .badge-year { background: #dbeafe; color: #1e40af; }
+  .badge-sec { background: #f1f5f9; color: #334155; }
+  .badge-cnt { background: #dcfce7; color: #166534; }
+  .price-cell { font-weight: 700; color: #0f766e; }
+
+  .thumb {
+    width: 115px;
+    height: 115px;
+    object-fit: contain;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: zoom-in;
+    display: block;
+    transition: transform 0.15s;
+  }
+  .thumb:hover { transform: scale(1.06); border-color: var(--primary); }
+
+  /* Searchable Select */
+  .sselect { position: relative; }
+  .sselect-btn {
+    width: 100%;
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13.5px;
+    background: #fff;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    text-align: right;
+  }
+  .sselect-btn:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+  .sselect-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+  .sselect-clear {
+    color: var(--muted);
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 4px;
+    display: none;
+  }
+  .sselect-clear:hover { background: #fee2e2; color: #dc2626; }
+  .sselect-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    left: 0;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    z-index: 50;
+    display: none;
+    overflow: hidden;
+  }
+  .sselect.open .sselect-menu { display: block; }
+  .sselect-search {
+    width: 100%;
+    border: none !important;
+    border-bottom: 1px solid var(--border) !important;
+    border-radius: 0 !important;
+    padding: 9px 11px !important;
+    font-size: 13px !important;
+    background: var(--surface-alt) !important;
+  }
+  .sselect-search:focus { box-shadow: none !important; }
+  .sselect-list { max-height: 260px; overflow-y: auto; }
+  .sselect-opt {
+    padding: 7px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sselect-opt:hover { background: var(--primary-soft); color: var(--primary); }
+  .sselect-opt.active { background: var(--primary); color: #fff; font-weight: 600; }
+
+  /* Pagination */
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface-alt);
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .page-btns { display: flex; align-items: center; gap: 6px; }
+  .page-btns button {
+    padding: 5px 11px;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .page-btns button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .page-btns input {
+    width: 64px;
+    padding: 4px 6px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 20px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox-box {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px;
+    max-width: 820px;
+    width: 92vw;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  }
+  .lightbox-box img {
+    width: 100%;
+    max-width: 740px;
+    height: 68vh;
+    object-fit: contain;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+  }
+  .lightbox-meta {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .lightbox-meta b { color: var(--primary); }
+  .empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>كتالوج الأصناف والأسعار بالصور — Qattous</h1>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="val" id="kpiRows">0</div><div class="lbl">الصفوف المطابقة</div></div>
+    <div class="kpi"><div class="val" id="kpiItems">0</div><div class="lbl">الأصناف الفريدة</div></div>
+    <div class="kpi"><div class="val" id="kpiAvg">0</div><div class="lbl">متوسط السعر</div></div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="filters-card">
+    <!-- Year quick filter pills -->
+    <div class="year-pills-row" id="yearPills">
+      <span class="year-pills-label">📅 السنة:</span>
+    </div>
+
+    <div class="filters-grid">
+      <div class="field">
+        <label for="fSection">السيكشن (Section)</label>
+        <select id="fSection"><option value="">الكل</option></select>
+      </div>
+
+      <div class="field">
+        <label>الديسكريبشن (Discreption)</label>
+        <div class="sselect" id="descBox">
+          <button type="button" class="sselect-btn" id="descBtn">
+            <span class="sselect-text" id="descBtnText">الكل</span>
+            <span class="sselect-clear" id="descClear" title="مسح">×</span>
+            <span style="font-size:11px; color:var(--muted);">▾</span>
+          </button>
+          <div class="sselect-menu">
+            <input type="text" class="sselect-search" id="descSearch" placeholder="اكتب أول حرف للبحث..." autocomplete="off" />
+            <div class="sselect-list" id="descList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fFramework">Framework Code</label>
+        <select id="fFramework"><option value="">الكل</option></select>
+      </div>
+
+      <div class="field">
+        <label for="fSearch">بحث (Item No. / Barcode / Color-Size)</label>
+        <input id="fSearch" placeholder="ابحث بكود الصنف أو الباركود..." autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label>السعر (Price)</label>
+        <div class="price-pair">
+          <input id="fPriceMin" type="number" step="any" placeholder="من" />
+          <input id="fPriceMax" type="number" step="any" placeholder="إلى" />
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <div class="toggle-mode">
+          <button id="modeAll" class="active" type="button">كل الصفوف (مع المقاسات)</button>
+          <button id="modeUnique" type="button">الأصناف فقط (بدون تكرار)</button>
+        </div>
+
+        <label style="font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px;">
+          صفوف بالصفحة:
+          <select id="pageSize" style="padding:5px 8px; border-radius:6px; border:1px solid var(--border);">
+            <option value="50">50</option>
+            <option value="100" selected>100</option>
+            <option value="250">250</option>
+            <option value="500">500</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="toolbar-group">
+        <button class="btn" id="btnReset" type="button">إعادة ضبط الفلاتر</button>
+        <button class="btn btn-success" id="btnExport" type="button">⬇ تصدير النتائج المفلترة (Excel CSV)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="img">Picture</th>
+            <th data-sort="year">السنة <span class="sort-ind"></span></th>
+            <th data-sort="code">Item No. <span class="sort-ind"></span></th>
+            <th data-sort="barcode" id="thBarcode">Barcode <span class="sort-ind"></span></th>
+            <th data-sort="variant" id="thVariant">Description <span class="sort-ind"></span></th>
+            <th data-sort="fw">Framework Code <span class="sort-ind"></span></th>
+            <th data-sort="sec">Section <span class="sort-ind"></span></th>
+            <th data-sort="desc">Discreption <span class="sort-ind"></span></th>
+            <th data-sort="price">Price <span class="sort-ind"></span></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <div id="pageInfo">عرض 0 إلى 0 من 0</div>
+      <div class="page-btns">
+        <button id="btnFirst" type="button">الأولى</button>
+        <button id="btnPrev" type="button">السابق</button>
+        <span>صفحة <input id="pageJump" type="number" min="1" value="1" /> من <b id="totalPages">1</b></span>
+        <button id="btnNext" type="button">التالي</button>
+        <button id="btnLast" type="button">الأخيرة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-box" onclick="event.stopPropagation()">
+    <img id="lbImg" src="" alt="Product" />
+    <div class="lightbox-meta" id="lbMeta"></div>
+    <div style="margin-top:12px;">
+      <button class="btn btn-primary" onclick="closeLightbox()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script src="catalog_data.js"></script>
+<script>
+(() => {
+  const DATA = window.CATALOG_DATA;
+  const SECTIONS = DATA.sections;
+  const FRAMEWORKS = DATA.frameworks;
+  const DESCS = DATA.descs;
+  const ITEMS = DATA.items; // [code, year, fwIdx, secIdx, descIdx, price, imgFile, variantCount]
+  const ROWS = DATA.rows;   // [itemIdx, barcode, variant]
+
+  // State
+  let selectedYear = ""; // "" = All
+  let selectedDesc = ""; // "" = All
+  let descOptions = [];
+  let mode = "all";      // "all" | "unique"
+  let sortCol = null;
+  let sortDir = 1;       // 1 asc, -1 desc
+  let currentPage = 1;
+  let pageSize = 100;
+  let filteredIndices = []; // indices into ROWS (if mode==='all') or ITEMS (if mode==='unique')
+
+  // Elements
+  const elYearPills = document.getElementById("yearPills");
+  const elSection = document.getElementById("fSection");
+  const elDescBox = document.getElementById("descBox");
+  const elDescBtn = document.getElementById("descBtn");
+  const elDescBtnText = document.getElementById("descBtnText");
+  const elDescClear = document.getElementById("descClear");
+  const elDescSearch = document.getElementById("descSearch");
+  const elDescList = document.getElementById("descList");
+  const elFramework = document.getElementById("fFramework");
+  const elSearch = document.getElementById("fSearch");
+  const elPriceMin = document.getElementById("fPriceMin");
+  const elPriceMax = document.getElementById("fPriceMax");
+  const elPageSize = document.getElementById("pageSize");
+  const elTbody = document.getElementById("tbody");
+  const elPageInfo = document.getElementById("pageInfo");
+  const elPageJump = document.getElementById("pageJump");
+  const elTotalPages = document.getElementById("totalPages");
+  const elKpiRows = document.getElementById("kpiRows");
+  const elKpiItems = document.getElementById("kpiItems");
+  const elKpiAvg = document.getElementById("kpiAvg");
+  const elThBarcode = document.getElementById("thBarcode");
+  const elThVariant = document.getElementById("thVariant");
+
+  // 1. Build Year Pills with counts
+  const yearCounts = {};
+  for (let i = 0; i < ROWS.length; i++) {
+    const y = ITEMS[ROWS[i][0]][1];
+    yearCounts[y] = (yearCounts[y] || 0) + 1;
+  }
+  const yearsSorted = Object.keys(yearCounts).sort((a, b) => b.localeCompare(a));
+
+  function makeYearPill(yearVal, label, count) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pill" + (yearVal === selectedYear ? " active" : "");
+    btn.dataset.year = yearVal;
+    btn.innerHTML = `${label} <span class="cnt">${count.toLocaleString()}</span>`;
+    btn.addEventListener("click", () => {
+      selectedYear = yearVal;
+      elYearPills.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.year === selectedYear));
+      refreshDescOptions();
+      applyFilters();
+    });
+    return btn;
+  }
+  elYearPills.appendChild(makeYearPill("", "الكل", ROWS.length));
+  yearsSorted.forEach(y => elYearPills.appendChild(makeYearPill(y, y, yearCounts[y])));
+
+  // 2. Populate Section & Framework dropdowns
+  SECTIONS.map((s, i) => [s, i]).sort((a, b) => a[0].localeCompare(b[0])).forEach(([s, i]) => {
+    const opt = document.createElement("option");
+    opt.value = String(i);
+    opt.textContent = s || "(فارغ)";
+    elSection.appendChild(opt);
+  });
+  FRAMEWORKS.map((f, i) => [f, i]).sort((a, b) => a[0].localeCompare(b[0])).forEach(([f, i]) => {
+    const opt = document.createElement("option");
+    opt.value = String(i);
+    opt.textContent = f || "(فارغ)";
+    elFramework.appendChild(opt);
+  });
+
+  // Dynamically populate Searchable Discreption dropdown based on Year + Section + Framework
+  function updateDescBtnLabel() {
+    elDescBtnText.textContent = selectedDesc || `الكل (${descOptions.length})`;
+    elDescClear.style.display = selectedDesc ? "inline-block" : "none";
+  }
+
+  function renderDescList(query = "") {
+    const q = query.trim().toLowerCase();
+    const matches = q ? descOptions.filter(d => d.toLowerCase().includes(q)) : descOptions;
+    const parts = [];
+    if (!q) {
+      parts.push(`<div class="sselect-opt${selectedDesc === "" ? " active" : ""}" data-val="">الكل (${descOptions.length})</div>`);
+    }
+    for (let i = 0; i < matches.length; i++) {
+      const d = matches[i];
+      parts.push(`<div class="sselect-opt${selectedDesc === d ? " active" : ""}" data-val="${escapeHtml(d)}">${escapeHtml(d)}</div>`);
+    }
+    if (!parts.length) {
+      parts.push(`<div style="padding:10px 12px; color:var(--muted); font-size:12.5px;">لا توجد خيارات مطابقة</div>`);
+    }
+    elDescList.innerHTML = parts.join("");
+  }
+
+  function refreshDescOptions() {
+    const secVal = elSection.value === "" ? -1 : Number(elSection.value);
+    const fwVal = elFramework.value === "" ? -1 : Number(elFramework.value);
+    const seen = new Set();
+    for (let i = 0; i < ITEMS.length; i++) {
+      const it = ITEMS[i];
+      if (selectedYear && it[1] !== selectedYear) continue;
+      if (secVal !== -1 && it[3] !== secVal) continue;
+      if (fwVal !== -1 && it[2] !== fwVal) continue;
+      seen.add(DESCS[it[4]]);
+    }
+    descOptions = Array.from(seen).filter(Boolean).sort((a, b) => a.localeCompare(b));
+    if (selectedDesc && !seen.has(selectedDesc)) selectedDesc = "";
+    updateDescBtnLabel();
+    renderDescList(elDescBox.classList.contains("open") ? elDescSearch.value : "");
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // 3. Apply Filters
+  function applyFilters() {
+    const secVal = elSection.value === "" ? -1 : Number(elSection.value);
+    const fwVal = elFramework.value === "" ? -1 : Number(elFramework.value);
+    const descVal = selectedDesc;
+    const searchQ = elSearch.value.trim().toLowerCase();
+    const pMin = elPriceMin.value === "" ? -Infinity : Number(elPriceMin.value);
+    const pMax = elPriceMax.value === "" ? Infinity : Number(elPriceMax.value);
+
+    // Pre-filter unique items first (super fast: only 7,330 iterations!)
+    const itemPasses = new Uint8Array(ITEMS.length);
+    for (let i = 0; i < ITEMS.length; i++) {
+      const it = ITEMS[i];
+      if (selectedYear && it[1] !== selectedYear) continue;
+      if (secVal !== -1 && it[3] !== secVal) continue;
+      if (fwVal !== -1 && it[2] !== fwVal) continue;
+      if (it[5] < pMin || it[5] > pMax) continue;
+      if (descVal && DESCS[it[4]] !== descVal) continue;
+      itemPasses[i] = 1;
+    }
+
+    filteredIndices = [];
+    const matchedItems = new Set();
+    let priceSum = 0;
+    let priceCnt = 0;
+
+    if (mode === "unique") {
+      for (let i = 0; i < ITEMS.length; i++) {
+        if (!itemPasses[i]) continue;
+        const it = ITEMS[i];
+        if (searchQ && !it[0].toLowerCase().includes(searchQ)) continue;
+        filteredIndices.push(i);
+        matchedItems.add(i);
+        priceSum += it[5];
+        priceCnt++;
+      }
+    } else {
+      for (let r = 0; r < ROWS.length; r++) {
+        const row = ROWS[r];
+        const itemIdx = row[0];
+        if (!itemPasses[itemIdx]) continue;
+        if (searchQ) {
+          const it = ITEMS[itemIdx];
+          if (
+            !it[0].toLowerCase().includes(searchQ) &&
+            !row[1].toLowerCase().includes(searchQ) &&
+            !row[2].toLowerCase().includes(searchQ)
+          ) continue;
+        }
+        filteredIndices.push(r);
+        if (!matchedItems.has(itemIdx)) {
+          matchedItems.add(itemIdx);
+          priceSum += ITEMS[itemIdx][5];
+          priceCnt++;
+        }
+      }
+    }
+
+    elKpiRows.textContent = filteredIndices.length.toLocaleString();
+    elKpiItems.textContent = matchedItems.size.toLocaleString();
+    elKpiAvg.textContent = priceCnt ? (priceSum / priceCnt).toFixed(2) : "0";
+
+    if (sortCol) sortFiltered();
+    currentPage = 1;
+    renderTable();
+  }
+
+  function sortFiltered() {
+    const col = sortCol;
+    const dir = sortDir;
+    const getVal = (idx) => {
+      const it = mode === "unique" ? ITEMS[idx] : ITEMS[ROWS[idx][0]];
+      if (col === "year") return it[1];
+      if (col === "code") return it[0];
+      if (col === "fw") return FRAMEWORKS[it[2]];
+      if (col === "sec") return SECTIONS[it[3]];
+      if (col === "desc") return DESCS[it[4]];
+      if (col === "price") return it[5];
+      if (col === "barcode") return mode === "unique" ? it[7] : ROWS[idx][1];
+      if (col === "variant") return mode === "unique" ? it[7] : ROWS[idx][2];
+      return "";
+    };
+    filteredIndices.sort((a, b) => {
+      const va = getVal(a);
+      const vb = getVal(b);
+      if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+      return String(va).localeCompare(String(vb)) * dir;
+    });
+  }
+
+  // 4. Render current page
+  function renderTable() {
+    const total = filteredIndices.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const start = (currentPage - 1) * pageSize;
+    const end = Math.min(start + pageSize, total);
+
+    elThBarcode.innerHTML = (mode === "unique" ? "عدد المقاسات" : "Barcode") + ' <span class="sort-ind"></span>';
+    elThVariant.innerHTML = (mode === "unique" ? "الوضع" : "Description") + ' <span class="sort-ind"></span>';
+
+    if (total === 0) {
+      elTbody.innerHTML = `<tr><td colspan="9" class="empty-state">لا توجد نتائج مطابقة للفلاتر الحالية</td></tr>`;
+    } else {
+      const htmlParts = [];
+      for (let i = start; i < end; i++) {
+        const idx = filteredIndices[i];
+        const it = mode === "unique" ? ITEMS[idx] : ITEMS[ROWS[idx][0]];
+        const imgSrc = `web_images/${encodeURIComponent(it[6])}`;
+        const secStr = escapeHtml(SECTIONS[it[3]]);
+        const fwStr = escapeHtml(FRAMEWORKS[it[2]]);
+        const descStr = escapeHtml(DESCS[it[4]]);
+        const barcodeCell = mode === "unique"
+          ? `<span class="badge badge-cnt">${it[7]} مقاس/لون</span>`
+          : `<span class="barcode-cell">${escapeHtml(ROWS[idx][1])}</span>`;
+        const variantCell = mode === "unique"
+          ? `<span style="color:var(--muted);font-size:12px;">صنف مجمّع</span>`
+          : escapeHtml(ROWS[idx][2]);
+
+        htmlParts.push(
+          `<tr>` +
+          `<td><img class="thumb" loading="lazy" src="${imgSrc}" alt="${it[0]}" onclick="openLightbox(${mode === 'unique' ? idx : ROWS[idx][0]})" /></td>` +
+          `<td><span class="badge badge-year">${it[1]}</span></td>` +
+          `<td class="code-cell">${it[0]}</td>` +
+          `<td>${barcodeCell}</td>` +
+          `<td>${variantCell}</td>` +
+          `<td>${fwStr}</td>` +
+          `<td><span class="badge badge-sec">${secStr}</span></td>` +
+          `<td>${descStr}</td>` +
+          `<td class="price-cell">${it[5]}</td>` +
+          `</tr>`
+        );
+      }
+      elTbody.innerHTML = htmlParts.join("");
+    }
+
+    elPageInfo.textContent = total === 0
+      ? "عرض 0 نتائج"
+      : `عرض ${(start + 1).toLocaleString()} إلى ${end.toLocaleString()} من أصل ${total.toLocaleString()}`;
+    elTotalPages.textContent = totalPages.toLocaleString();
+    elPageJump.value = currentPage;
+    elPageJump.max = totalPages;
+
+    document.getElementById("btnFirst").disabled = currentPage <= 1;
+    document.getElementById("btnPrev").disabled = currentPage <= 1;
+    document.getElementById("btnNext").disabled = currentPage >= totalPages;
+    document.getElementById("btnLast").disabled = currentPage >= totalPages;
+  }
+
+  // Lightbox
+  window.openLightbox = (itemIdx) => {
+    const it = ITEMS[itemIdx];
+    document.getElementById("lbImg").src = `web_images/${encodeURIComponent(it[6])}`;
+    document.getElementById("lbMeta").innerHTML =
+      `<b>${it[0]}</b> &nbsp;|&nbsp; السنة: <b>${it[1]}</b> &nbsp;|&nbsp; السعر: <b>${it[5]}</b><br/>` +
+      `${escapeHtml(SECTIONS[it[3]])} — ${escapeHtml(DESCS[it[4]])} (${escapeHtml(FRAMEWORKS[it[2]])})`;
+    document.getElementById("lightbox").classList.add("open");
+  };
+  window.closeLightbox = () => {
+    document.getElementById("lightbox").classList.remove("open");
+  };
+  document.getElementById("lightbox").addEventListener("click", window.closeLightbox);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") window.closeLightbox(); });
+
+  // Export CSV
+  document.getElementById("btnExport").addEventListener("click", () => {
+    const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const lines = [];
+    if (mode === "unique") {
+      lines.push(["Year", "Item No.", "Variants Count", "Framework Code", "Section", "Discreption", "Price", "Image"].map(csvCell).join(","));
+      for (const idx of filteredIndices) {
+        const it = ITEMS[idx];
+        lines.push([it[1], it[0], it[7], FRAMEWORKS[it[2]], SECTIONS[it[3]], DESCS[it[4]], it[5], it[6]].map(csvCell).join(","));
+      }
+    } else {
+      lines.push(["Year", "Item No.", "Barcode", "Description", "Framework Code", "Section", "Discreption", "Price", "Image"].map(csvCell).join(","));
+      for (const rIdx of filteredIndices) {
+        const row = ROWS[rIdx];
+        const it = ITEMS[row[0]];
+        lines.push([it[1], it[0], row[1], row[2], FRAMEWORKS[it[2]], SECTIONS[it[3]], DESCS[it[4]], it[5], it[6]].map(csvCell).join(","));
+      }
+    }
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `filtered_items_${selectedYear || "all_years"}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Event listeners (instant automatic update on any filter)
+  let timer = null;
+  const debouncedFilter = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      applyFilters();
+      document.querySelector(".table-wrap").scrollTop = 0;
+    }, 50);
+  };
+  const instantFilter = () => {
+    clearTimeout(timer);
+    applyFilters();
+    document.querySelector(".table-wrap").scrollTop = 0;
+  };
+  elSection.addEventListener("change", () => { refreshDescOptions(); instantFilter(); });
+  elFramework.addEventListener("change", () => { refreshDescOptions(); instantFilter(); });
+
+  // Searchable Discreption dropdown events
+  elDescBtn.addEventListener("click", (e) => {
+    if (e.target === elDescClear) return;
+    const isOpen = elDescBox.classList.toggle("open");
+    if (isOpen) {
+      elDescSearch.value = "";
+      renderDescList("");
+      setTimeout(() => elDescSearch.focus(), 10);
+    }
+  });
+  elDescClear.addEventListener("click", (e) => {
+    e.stopPropagation();
+    selectedDesc = "";
+    updateDescBtnLabel();
+    elDescBox.classList.remove("open");
+    instantFilter();
+  });
+  elDescSearch.addEventListener("input", () => renderDescList(elDescSearch.value));
+  elDescSearch.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      const firstOpt = elDescList.querySelector(".sselect-opt");
+      if (firstOpt) firstOpt.click();
+    } else if (e.key === "Escape") {
+      elDescBox.classList.remove("open");
+    }
+  });
+  elDescList.addEventListener("click", (e) => {
+    const opt = e.target.closest(".sselect-opt");
+    if (!opt) return;
+    selectedDesc = opt.dataset.val;
+    updateDescBtnLabel();
+    elDescBox.classList.remove("open");
+    instantFilter();
+  });
+  document.addEventListener("click", (e) => {
+    if (!elDescBox.contains(e.target)) elDescBox.classList.remove("open");
+  });
+  elSearch.addEventListener("input", debouncedFilter);
+  elSearch.addEventListener("change", instantFilter);
+  elPriceMin.addEventListener("input", debouncedFilter);
+  elPriceMin.addEventListener("change", instantFilter);
+  elPriceMax.addEventListener("input", debouncedFilter);
+  elPriceMax.addEventListener("change", instantFilter);
+  elPageSize.addEventListener("change", () => { pageSize = Number(elPageSize.value); currentPage = 1; renderTable(); });
+
+  document.getElementById("modeAll").addEventListener("click", () => {
+    mode = "all";
+    document.getElementById("modeAll").classList.add("active");
+    document.getElementById("modeUnique").classList.remove("active");
+    applyFilters();
+  });
+  document.getElementById("modeUnique").addEventListener("click", () => {
+    mode = "unique";
+    document.getElementById("modeUnique").classList.add("active");
+    document.getElementById("modeAll").classList.remove("active");
+    applyFilters();
+  });
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    selectedYear = "";
+    elYearPills.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.year === ""));
+    elSection.value = "";
+    elFramework.value = "";
+    selectedDesc = "";
+    elSearch.value = "";
+    elPriceMin.value = "";
+    elPriceMax.value = "";
+    sortCol = null;
+    refreshDescOptions();
+    applyFilters();
+  });
+
+  // Sorting
+  document.querySelectorAll("thead th[data-sort]").forEach(th => {
+    const col = th.dataset.sort;
+    if (col === "img") return;
+    th.addEventListener("click", () => {
+      if (sortCol === col) sortDir *= -1;
+      else { sortCol = col; sortDir = 1; }
+      document.querySelectorAll("thead th .sort-ind").forEach(s => s.textContent = "");
+      const ind = th.querySelector(".sort-ind");
+      if (ind) ind.textContent = sortDir === 1 ? "▲" : "▼";
+      sortFiltered();
+      currentPage = 1;
+      renderTable();
+    });
+  });
+
+  // Pagination controls
+  document.getElementById("btnFirst").addEventListener("click", () => { currentPage = 1; renderTable(); });
+  document.getElementById("btnPrev").addEventListener("click", () => { if (currentPage > 1) { currentPage--; renderTable(); } });
+  document.getElementById("btnNext").addEventListener("click", () => { currentPage++; renderTable(); });
+  document.getElementById("btnLast").addEventListener("click", () => {
+    currentPage = Math.max(1, Math.ceil(filteredIndices.length / pageSize));
+    renderTable();
+  });
+  elPageJump.addEventListener("change", () => {
+    const v = Number(elPageJump.value);
+    const maxP = Math.max(1, Math.ceil(filteredIndices.length / pageSize));
+    if (v >= 1 && v <= maxP) { currentPage = v; renderTable(); }
+  });
+
+  // Init
+  refreshDescOptions();
+  applyFilters();
+})();
+</script>
+</body>
+</html>
