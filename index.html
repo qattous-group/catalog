@@ -296,6 +296,55 @@
   .badge-cnt { background: #dcfce7; color: #166534; }
   .price-cell { font-weight: 700; color: #0f766e; }
   .desc-ar { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .item-row { cursor: pointer; }
+  .item-row.expanded { background: #eff6ff; }
+  .expand-btn {
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .expand-btn:hover { background: #dbeafe; }
+  .variants-row td {
+    background: #f8fafc;
+    padding: 10px 18px 14px !important;
+    border-bottom: 2px solid #cbd5e1;
+    white-space: normal !important;
+  }
+  .variants-panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    max-width: 720px;
+  }
+  .variants-panel-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-bottom: 8px;
+  }
+  .variants-subtable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .variants-subtable th {
+    background: #f1f5f9;
+    padding: 6px 10px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    position: static;
+    cursor: default;
+  }
+  .variants-subtable td {
+    padding: 5px 10px;
+    border-bottom: 1px solid #f1f5f9;
+  }
 
   .thumb {
     width: 115px;
@@ -518,8 +567,8 @@
     <div class="toolbar">
       <div class="toolbar-group">
         <div class="toggle-mode">
-          <button id="modeAll" class="active" type="button">كل الصفوف (مع المقاسات)</button>
-          <button id="modeUnique" type="button">الأصناف فقط (بدون تكرار)</button>
+          <button id="modeUnique" class="active" type="button">الأصناف فقط (بدون تكرار)</button>
+          <button id="modeAll" type="button">كل الباركودات (مفصل)</button>
         </div>
 
         <label style="font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px;">
@@ -595,11 +644,19 @@
   const ITEMS = DATA.items; // [code, year, fwIdx, secIdx, descIdx, price, imgFile, variantCount]
   const ROWS = DATA.rows;   // [itemIdx, barcode, variant]
 
+  // Pre-index variants per item for instant expand & search
+  const itemVariants = Array.from({ length: ITEMS.length }, () => []);
+  for (let r = 0; r < ROWS.length; r++) {
+    itemVariants[ROWS[r][0]].push(r);
+  }
+  const expandedItems = new Set();
+
   // State
   let selectedYear = ""; // "" = All
   let selectedDesc = ""; // "" = All
+  let descMatchMode = "exact"; // "exact" | "contains"
   let descOptions = [];
-  let mode = "all";      // "all" | "unique"
+  let mode = "unique";   // "unique" | "all"
   let sortCol = null;
   let sortDir = 1;       // 1 asc, -1 desc
   let currentPage = 1;
@@ -680,7 +737,13 @@
   }
 
   function updateDescBtnLabel() {
-    elDescBtnText.textContent = selectedDesc ? formatDescLabel(selectedDesc) : `الكل (${descOptions.length})`;
+    if (!selectedDesc) {
+      elDescBtnText.textContent = `الكل (${descOptions.length})`;
+    } else if (descMatchMode === "contains") {
+      elDescBtnText.textContent = `كل ما يحتوي: "${selectedDesc}"`;
+    } else {
+      elDescBtnText.textContent = formatDescLabel(selectedDesc);
+    }
     elDescClear.style.display = selectedDesc ? "inline-block" : "none";
   }
 
@@ -691,7 +754,14 @@
       : descOptions;
     const parts = [];
     if (!q) {
-      parts.push(`<div class="sselect-opt${selectedDesc === "" ? " active" : ""}" data-val="">الكل (${descOptions.length})</div>`);
+      parts.push(`<div class="sselect-opt${selectedDesc === "" ? " active" : ""}" data-mode="exact" data-val="">الكل (${descOptions.length})</div>`);
+    } else {
+      const isContainsActive = descMatchMode === "contains" && selectedDesc.toLowerCase() === q;
+      parts.push(
+        `<div class="sselect-opt${isContainsActive ? " active" : ""}" data-mode="contains" data-val="${escapeHtml(query.trim())}" style="background:#eff6ff;color:#1d4ed8;font-weight:700;border-bottom:1px solid #dbeafe;">` +
+        `<span>🔍 عرض كل الخيارات التي تحتوي "${escapeHtml(query.trim())}" (${matches.length})</span>` +
+        `</div>`
+      );
     }
     for (let i = 0; i < matches.length; i++) {
       const d = matches[i];
@@ -699,7 +769,8 @@
       const labelHtml = ar
         ? `<span>${escapeHtml(d)}</span><span style="font-size:11.5px;opacity:0.75;">${escapeHtml(ar)}</span>`
         : `<span>${escapeHtml(d)}</span>`;
-      parts.push(`<div class="sselect-opt${selectedDesc === d ? " active" : ""}" data-val="${escapeHtml(d)}">${labelHtml}</div>`);
+      const isExactActive = descMatchMode === "exact" && selectedDesc === d;
+      parts.push(`<div class="sselect-opt${isExactActive ? " active" : ""}" data-mode="exact" data-val="${escapeHtml(d)}">${labelHtml}</div>`);
     }
     if (!parts.length) {
       parts.push(`<div style="padding:10px 12px; color:var(--muted); font-size:12.5px;">لا توجد خيارات مطابقة</div>`);
@@ -719,7 +790,7 @@
       seen.add(DESCS[it[4]]);
     }
     descOptions = Array.from(seen).filter(Boolean).sort((a, b) => a.localeCompare(b));
-    if (selectedDesc && !seen.has(selectedDesc)) selectedDesc = "";
+    if (descMatchMode === "exact" && selectedDesc && !seen.has(selectedDesc)) selectedDesc = "";
     updateDescBtnLabel();
     renderDescList(elDescBox.classList.contains("open") ? elDescSearch.value : "");
   }
@@ -737,6 +808,7 @@
     const secVal = elSection.value === "" ? -1 : Number(elSection.value);
     const fwVal = elFramework.value === "" ? -1 : Number(elFramework.value);
     const descVal = selectedDesc;
+    const descQ = descVal.trim().toLowerCase();
     const searchQ = elSearch.value.trim().toLowerCase();
     const pMin = elPriceMin.value === "" ? -Infinity : Number(elPriceMin.value);
     const pMax = elPriceMax.value === "" ? Infinity : Number(elPriceMax.value);
@@ -749,7 +821,15 @@
       if (secVal !== -1 && it[3] !== secVal) continue;
       if (fwVal !== -1 && it[2] !== fwVal) continue;
       if (it[5] < pMin || it[5] > pMax) continue;
-      if (descVal && DESCS[it[4]] !== descVal) continue;
+      if (descQ) {
+        const en = DESCS[it[4]];
+        if (descMatchMode === "contains") {
+          const ar = DESCS_AR[it[4]] || "";
+          if (!en.toLowerCase().includes(descQ) && !ar.includes(descQ)) continue;
+        } else if (en !== descVal) {
+          continue;
+        }
+      }
       itemPasses[i] = 1;
     }
 
@@ -758,16 +838,31 @@
     let priceSum = 0;
     let priceCnt = 0;
 
+    let totalVariantCount = 0;
+
     if (mode === "unique") {
       for (let i = 0; i < ITEMS.length; i++) {
         if (!itemPasses[i]) continue;
         const it = ITEMS[i];
-        if (searchQ && !it[0].toLowerCase().includes(searchQ)) continue;
+        if (searchQ) {
+          let matched = it[0].toLowerCase().includes(searchQ);
+          if (!matched) {
+            const vList = itemVariants[i];
+            for (let k = 0; k < vList.length; k++) {
+              const vr = ROWS[vList[k]];
+              if (vr[1].toLowerCase().includes(searchQ) || vr[2].toLowerCase().includes(searchQ)) {
+                matched = true;
+                break;
+              }
+            }
+          }
+          if (!matched) continue;
+        }
         filteredIndices.push(i);
         matchedItems.add(i);
-        priceSum += it[5];
-        priceCnt++;
+        totalVariantCount += it[7];
       }
+      elKpiRows.textContent = totalVariantCount.toLocaleString();
     } else {
       for (let r = 0; r < ROWS.length; r++) {
         const row = ROWS[r];
@@ -784,13 +879,11 @@
         filteredIndices.push(r);
         if (!matchedItems.has(itemIdx)) {
           matchedItems.add(itemIdx);
-          priceSum += ITEMS[itemIdx][5];
-          priceCnt++;
         }
       }
+      elKpiRows.textContent = filteredIndices.length.toLocaleString();
     }
 
-    elKpiRows.textContent = filteredIndices.length.toLocaleString();
     elKpiItems.textContent = matchedItems.size.toLocaleString();
 
     if (sortCol) sortFiltered();
@@ -830,8 +923,8 @@
     const start = (currentPage - 1) * pageSize;
     const end = Math.min(start + pageSize, total);
 
-    elThBarcode.innerHTML = (mode === "unique" ? "عدد المقاسات" : "Barcode") + ' <span class="sort-ind"></span>';
-    elThVariant.innerHTML = (mode === "unique" ? "الوضع" : "Description") + ' <span class="sort-ind"></span>';
+    elThBarcode.innerHTML = (mode === "unique" ? "الباركودات" : "Barcode") + ' <span class="sort-ind"></span>';
+    elThVariant.innerHTML = (mode === "unique" ? "التفاصيل" : "Description") + ' <span class="sort-ind"></span>';
 
     if (total === 0) {
       elTbody.innerHTML = `<tr><td colspan="9" class="empty-state">لا توجد نتائج مطابقة للفلاتر الحالية</td></tr>`;
@@ -839,23 +932,26 @@
       const htmlParts = [];
       for (let i = start; i < end; i++) {
         const idx = filteredIndices[i];
-        const it = mode === "unique" ? ITEMS[idx] : ITEMS[ROWS[idx][0]];
+        const itemIdx = mode === "unique" ? idx : ROWS[idx][0];
+        const it = ITEMS[itemIdx];
         const imgSrc = `web_images/${encodeURIComponent(it[6])}`;
         const secStr = escapeHtml(SECTIONS[it[3]]);
         const fwStr = escapeHtml(FRAMEWORKS[it[2]]);
         const descStr = escapeHtml(DESCS[it[4]]);
         const descArStr = escapeHtml(DESCS_AR[it[4]] || "");
         const descCellHtml = descArStr ? `<div>${descStr}</div><div class="desc-ar">${descArStr}</div>` : descStr;
+        const isExpanded = mode === "unique" && expandedItems.has(itemIdx);
+
         const barcodeCell = mode === "unique"
-          ? `<span class="badge badge-cnt">${it[7]} مقاس/لون</span>`
+          ? `<button type="button" class="expand-btn">${isExpanded ? "▲ إخفاء" : "▼ عرض"} (${it[7]} باركود)</button>`
           : `<span class="barcode-cell">${escapeHtml(ROWS[idx][1])}</span>`;
         const variantCell = mode === "unique"
-          ? `<span style="color:var(--muted);font-size:12px;">صنف مجمّع</span>`
+          ? `<span style="color:var(--muted);font-size:12px;">اضغط على الصنف لعرض الباركودات</span>`
           : escapeHtml(ROWS[idx][2]);
 
         htmlParts.push(
-          `<tr>` +
-          `<td><img class="thumb" loading="lazy" src="${imgSrc}" alt="${it[0]}" onclick="openLightbox(${mode === 'unique' ? idx : ROWS[idx][0]})" /></td>` +
+          `<tr class="${mode === "unique" ? "item-row" + (isExpanded ? " expanded" : "") : ""}" data-item="${itemIdx}">` +
+          `<td><img class="thumb" loading="lazy" src="${imgSrc}" alt="${it[0]}" onclick="event.stopPropagation(); openLightbox(${itemIdx})" /></td>` +
           `<td><span class="badge badge-year">${it[1]}</span></td>` +
           `<td class="code-cell">${it[0]}</td>` +
           `<td>${barcodeCell}</td>` +
@@ -866,6 +962,21 @@
           `<td class="price-cell">${it[5]}</td>` +
           `</tr>`
         );
+
+        if (isExpanded) {
+          const vList = itemVariants[itemIdx];
+          const subRows = vList.map(r => {
+            const vr = ROWS[r];
+            return `<tr><td class="barcode-cell">${escapeHtml(vr[1])}</td><td>${escapeHtml(vr[2])}</td></tr>`;
+          }).join("");
+          htmlParts.push(
+            `<tr class="variants-row"><td colspan="9">` +
+            `<div class="variants-panel">` +
+            `<div class="variants-panel-title">باركودات ومقاسات الصنف ${it[0]} (${vList.length}):</div>` +
+            `<table class="variants-subtable"><thead><tr><th>Barcode</th><th>Description (اللون / المقاس)</th></tr></thead><tbody>${subRows}</tbody></table>` +
+            `</div></td></tr>`
+          );
+        }
       }
       elTbody.innerHTML = htmlParts.join("");
     }
@@ -955,15 +1066,23 @@
   elDescClear.addEventListener("click", (e) => {
     e.stopPropagation();
     selectedDesc = "";
+    descMatchMode = "exact";
     updateDescBtnLabel();
     elDescBox.classList.remove("open");
     instantFilter();
   });
-  elDescSearch.addEventListener("input", () => renderDescList(elDescSearch.value));
+  elDescSearch.addEventListener("input", () => {
+    const q = elDescSearch.value.trim();
+    descMatchMode = q ? "contains" : "exact";
+    selectedDesc = q;
+    updateDescBtnLabel();
+    renderDescList(elDescSearch.value);
+    debouncedFilter();
+  });
   elDescSearch.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
-      const firstOpt = elDescList.querySelector(".sselect-opt");
-      if (firstOpt) firstOpt.click();
+      elDescBox.classList.remove("open");
+      instantFilter();
     } else if (e.key === "Escape") {
       elDescBox.classList.remove("open");
     }
@@ -971,7 +1090,8 @@
   elDescList.addEventListener("click", (e) => {
     const opt = e.target.closest(".sselect-opt");
     if (!opt) return;
-    selectedDesc = opt.dataset.val;
+    descMatchMode = opt.dataset.mode || "exact";
+    selectedDesc = opt.dataset.val || "";
     updateDescBtnLabel();
     elDescBox.classList.remove("open");
     instantFilter();
@@ -1006,6 +1126,7 @@
     elSection.value = "";
     elFramework.value = "";
     selectedDesc = "";
+    descMatchMode = "exact";
     elSearch.value = "";
     elPriceMin.value = "";
     elPriceMax.value = "";
@@ -1042,6 +1163,21 @@
     const v = Number(elPageJump.value);
     const maxP = Math.max(1, Math.ceil(filteredIndices.length / pageSize));
     if (v >= 1 && v <= maxP) { currentPage = v; renderTable(); }
+  });
+
+  // Click on an item row in unique mode to expand/collapse its barcodes
+  elTbody.addEventListener("click", (e) => {
+    if (mode !== "unique") return;
+    if (e.target.closest(".variants-row") || e.target.closest("img.thumb")) return;
+    const tr = e.target.closest("tr.item-row");
+    if (!tr) return;
+    const itemIdx = Number(tr.dataset.item);
+    if (expandedItems.has(itemIdx)) expandedItems.delete(itemIdx);
+    else expandedItems.add(itemIdx);
+    const wrap = document.querySelector(".table-wrap");
+    const prevScroll = wrap.scrollTop;
+    renderTable();
+    wrap.scrollTop = prevScroll;
   });
 
   // Init
